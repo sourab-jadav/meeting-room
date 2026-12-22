@@ -1,3 +1,18 @@
+## Architecture & Tech Stack
+
+This project is structured as a single-repository TypeScript application with an explicit emphasis on enforcing domain invariants at the database layer, keeping operational overhead low, and avoiding unnecessary frontend complexity during backend-focused milestones.
+
+| Layer | Choice | Rationale & Trade-offs |
+| :--- | :--- | :--- |
+| **Language** | TypeScript | Shares a single language across client and server; static typing catches mismatched identifiers (e.g., slot IDs vs. user IDs) before runtime. |
+| **Framework** | Next.js 15 (App Router) | Consolidates HTML rendering and JSON API routes into one deployable unit. Separating React and Express introduces two runtimes, duplicated configuration, and CORS overhead. |
+| **UI & Styling** | React 19 + | plain HTML/inline styles (v1) |
+| **Database** | PostgreSQL | Supports partial unique indexes and `RESTRICT` foreign keys to enforce invariants directly in storage—capabilities SQLite cannot express in the same way. |
+| **Query Layer** | Drizzle ORM | Keeps queries close to SQL with first-class support for partial unique indexes. Prisma would push core index definitions into raw SQL. |
+| **Password Hashing** | Argon2id (`@node-rs/argon2`) | Uses a modern, memory-hard key derivation function; plaintext passwords are never persisted. |
+| **Sessions** | PostgreSQL table + `HttpOnly` cookie | Keeps authentication self-contained with minimal dependencies, no third-party auth provider, and straightforward auditability. |
+| **Validation & Tests** | Vitest | Fast, TypeScript-native test runner capable of executing integration tests against a real PostgreSQL test database. |
+
 # Database Design
 
 ## 1. Table structure
